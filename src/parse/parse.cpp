@@ -35,6 +35,13 @@ void Parser::expect_token(const Token &token)
     get_next_token();
 }
 
+std::string Parser::make_tmp_var()
+{
+    std::string tmp_var = "__tmp_" + std::to_string(tmp_count) + "__";
+    tmp_count++;
+    return tmp_var;
+}
+
 std::unique_ptr<Expr> Parser::integer_literal()
 {
     try
@@ -131,15 +138,37 @@ std::unique_ptr<Expr> Parser::unary_expression()
     }
 }
 
-std::unique_ptr<Expr> Parser::let_block()
+std::unique_ptr<Expr> Parser::multiplicative_expression()
 {
-    if (peek().type == TokenType::VARIABLE)
+    try
     {
-        return identifier();
+        auto lexpr = unary_expression();
+        while (peek().type == TokenType::MULTIPLE || peek().type == TokenType::DIVIDE || peek().type == TokenType::MODULO)
+        {
+            if (peek().type == TokenType::MULTIPLE)
+            {
+                get_next_token();
+                auto rexpr = unary_expression();
+                lexpr = std::make_unique<Mul>(std::move(lexpr), std::move(rexpr));
+            }
+            else if (peek().type == TokenType::DIVIDE)
+            {
+                get_next_token();
+                auto rexpr = unary_expression();
+                lexpr = std::make_unique<Div>(std::move(lexpr), std::move(rexpr));
+            }
+            else if (peek().type == TokenType::MODULO)
+            {
+                get_next_token();
+                auto rexpr = unary_expression();
+                lexpr = std::make_unique<Mod>(std::move(lexpr), std::move(rexpr));
+            }
+        }
+        return lexpr;
     }
-    else
+    catch (const ParseException &e)
     {
-        throw ParseException("Unexpected token in let_block: " + peek().to_str());
+        throw e;
     }
 }
 
@@ -147,19 +176,19 @@ std::unique_ptr<Expr> Parser::additive_expression()
 {
     try
     {
-        auto lexpr = unary_expression();
+        auto lexpr = multiplicative_expression();
         while (peek().type == TokenType::PLUS || peek().type == TokenType::MINUS)
         {
             if (peek().type == TokenType::PLUS)
             {
                 get_next_token();
-                auto rexpr = literal();
+                auto rexpr = multiplicative_expression();
                 lexpr = std::make_unique<Add>(std::move(lexpr), std::move(rexpr));
             }
             else if (peek().type == TokenType::MINUS)
             {
                 get_next_token();
-                auto rexpr = literal();
+                auto rexpr = multiplicative_expression();
                 lexpr = std::make_unique<Sub>(std::move(lexpr), std::move(rexpr));
             }
         }
@@ -183,6 +212,19 @@ std::unique_ptr<Expr> Parser::expression()
     }
 }
 
+std::unique_ptr<Expr> Parser::let_block()
+{
+    if (peek().type == TokenType::VARIABLE)
+    {
+        std::string str = get_next_token().value;
+        return std::make_unique<Var>(str, true);
+    }
+    else
+    {
+        throw ParseException("Unexpected token in let_block: " + peek().to_str());
+    }
+}
+
 std::unique_ptr<Expr> Parser::variable_declaration()
 {
     try
@@ -192,7 +234,8 @@ std::unique_ptr<Expr> Parser::variable_declaration()
         expect_token(Token("=", TokenType::EQUAL));
         auto ret = expression();
         expect_token(Token(";", TokenType::SEMI));
-        return std::make_unique<Let>(std::move(var), std::move(ret));
+        auto body = statement();
+        return std::make_unique<Let>(std::move(var), std::move(ret), std::move(body));
     }
     catch (const ParseException &e)
     {

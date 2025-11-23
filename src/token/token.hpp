@@ -4,6 +4,7 @@
 enum class TokenType
 {
     INT,
+    BOOL,
     LET,
     VARIABLE,
     EQUAL,

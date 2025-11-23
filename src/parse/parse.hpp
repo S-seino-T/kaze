@@ -9,11 +9,13 @@ class Parser
 {
 private:
     size_t pos = 0;
+    size_t tmp_count = 0;
     std::vector<Token> tokens;
 
     const Token &peek() const;
     const Token &get_next_token();
     void expect_token(const Token &);
+    std::string make_tmp_var();
 
     std::unique_ptr<Expr> integer_literal();
 
@@ -25,8 +27,9 @@ private:
 
     std::unique_ptr<Expr> call_access_expression();
 
-    std::unique_ptr<Expr> additive_expression();
     std::unique_ptr<Expr> unary_expression();
+    std::unique_ptr<Expr> multiplicative_expression();
+    std::unique_ptr<Expr> additive_expression();
 
     std::unique_ptr<Expr> expression();
     std::unique_ptr<Expr> let_block();

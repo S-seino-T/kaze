@@ -18,6 +18,7 @@ private:
         {TokenType::MULTIPLE, "\\*"},
         {TokenType::DIVIDE, "\\/"},
         {TokenType::MODULO, "\\%"},
+        {TokenType::BOOL, "true|false"},
         {TokenType::INT, "[0-9]+"},
         {TokenType::VARIABLE, "[a-zA-Z_][a-zA-Z0-9_]*"},
         {TokenType::WS, "\\s+"},

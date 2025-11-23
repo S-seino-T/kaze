@@ -14,6 +14,8 @@ std::string Token::to_str() const
         return "WILDCARD";
     case TokenType::LET:
         return "LET";
+    case TokenType::BOOL:
+        return "BOOL(" + value + ")";
     default:
         return value;
     }

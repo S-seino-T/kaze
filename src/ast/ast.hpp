@@ -104,45 +104,49 @@ private:
     using Conf = std::unique_ptr<Config<Output>>;
     std::unique_ptr<Expr> variable;
     std::unique_ptr<Expr> expr;
+    std::unique_ptr<Expr> body;
 
 public:
-    Let(std::unique_ptr<Expr> v, std::unique_ptr<Expr> e) : variable(std::move(v)), expr(std::move(e)) {};
+    Let(std::unique_ptr<Expr> v, std::unique_ptr<Expr> e, std::unique_ptr<Expr> b) : variable(std::move(v)), expr(std::move(e)), body(std::move(b)) {};
     std::string pp() const override;
     Conf interpret(Conf c) const override;
 };
 
-// class Mul : public Expr
-// {
-// private:
-//     std::unique_ptr<Expr> lvalue;
-//     std::unique_ptr<Expr> rvalue;
+class Mul : public Expr
+{
+private:
+    using Conf = std::unique_ptr<Config<Output>>;
+    std::unique_ptr<Expr> lvalue;
+    std::unique_ptr<Expr> rvalue;
 
-// public:
-//     Mul(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
-//     std::string pp() const override;
-//     Output interpret() const override;
-// };
+public:
+    Mul(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
+    std::string pp() const override;
+    Conf interpret(Conf c) const override;
+};
 
-// class Div : public Expr
-// {
-// private:
-//     std::unique_ptr<Expr> lvalue;
-//     std::unique_ptr<Expr> rvalue;
+class Div : public Expr
+{
+private:
+    using Conf = std::unique_ptr<Config<Output>>;
+    std::unique_ptr<Expr> lvalue;
+    std::unique_ptr<Expr> rvalue;
 
-// public:
-//     Div(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
-//     std::string pp() const override;
-//     Output interpret() const override;
-// };
+public:
+    Div(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
+    std::string pp() const override;
+    Conf interpret(Conf c) const override;
+};
 
-// class Mod : public Expr
-// {
-// private:
-//     std::unique_ptr<Expr> lvalue;
-//     std::unique_ptr<Expr> rvalue;
+class Mod : public Expr
+{
+private:
+    using Conf = std::unique_ptr<Config<Output>>;
+    std::unique_ptr<Expr> lvalue;
+    std::unique_ptr<Expr> rvalue;
 
-// public:
-//     Mod(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
-//     std::string pp() const override;
-//     Output interpret() const override;
-// };
+public:
+    Mod(std::unique_ptr<Expr> l, std::unique_ptr<Expr> r) : lvalue(std::move(l)), rvalue(std::move(r)) {}
+    std::string pp() const override;
+    Conf interpret(Conf c) const override;
+};
