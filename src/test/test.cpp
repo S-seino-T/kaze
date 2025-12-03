@@ -66,7 +66,7 @@ void Tester::test_interpret(const std::string &ex, const long long &ac)
     try
     {
         auto output = ip.interpret(parse.parse(lex.tokenize(ex)));
-        if (output.output == ac)
+        if (output.second == Type::Int && output.first.output == ac)
         {
             std::cout << "Success!" << std::endl;
         }
@@ -76,7 +76,46 @@ void Tester::test_interpret(const std::string &ex, const long long &ac)
             std::cout << "Expected:" << std::endl;
             std::cout << ac << std::endl;
             std::cout << "But Actual:" << std::endl;
-            std::cout << output.output << std::endl;
+            if (output.second == Type::Bool)
+            {
+                std::cout << std::boolalpha << static_cast<bool>(output.first.output) << std::noboolalpha << std::endl;
+            }
+            else
+            {
+                std::cout << output.first.output << std::endl;
+            }
+        }
+    }
+    catch (const ProjectException &e)
+    {
+        std::cout << "Failure..." << std::endl;
+        std::cerr << e.what() << '\n';
+    }
+}
+
+void Tester::test_interpret(const std::string &ex, const bool &ac)
+{
+    try
+    {
+        auto output = ip.interpret(parse.parse(lex.tokenize(ex)));
+        if (output.second == Type::Bool && output.first.output == ac)
+        {
+            std::cout << "Success!" << std::endl;
+        }
+        else
+        {
+            std::cout << "Failure..." << std::endl;
+            std::cout << "Expected:" << std::endl;
+            std::cout << std::boolalpha << static_cast<bool>(ac) << std::noboolalpha << std::endl;
+            std::cout << "But Actual:" << std::endl;
+            if (output.second == Type::Int)
+            {
+                std::cout << output.first.output << std::endl;
+            }
+            else
+            {
+                std::cout << std::boolalpha << static_cast<bool>(output.first.output) << std::noboolalpha << std::endl;
+            }
         }
     }
     catch (const ProjectException &e)
@@ -89,10 +128,12 @@ void Tester::test_interpret(const std::string &ex, const long long &ac)
 void Tester::test_error(const std::string &ex)
 {
     long long expected;
+    Type type;
     try
     {
         auto tried = ip.interpret(parse.parse(lex.tokenize(ex)));
-        expected = tried.output;
+        expected = tried.first.output;
+        type = tried.second;
     }
     catch (const ProjectException &e)
     {
@@ -103,5 +144,12 @@ void Tester::test_error(const std::string &ex)
     std::cout << "Failure..." << std::endl;
     std::cout << "Expected to failure." << std::endl;
     std::cout << "But Actual:" << std::endl;
-    std::cout << expected << std::endl;
+    if (type == Type::Bool)
+    {
+        std::cout << std::boolalpha << static_cast<bool>(expected) << std::noboolalpha << std::endl;
+    }
+    else
+    {
+        std::cout << expected << std::endl;
+    }
 }

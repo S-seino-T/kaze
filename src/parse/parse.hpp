@@ -18,6 +18,7 @@ private:
     std::string make_tmp_var();
 
     std::unique_ptr<Expr> integer_literal();
+    std::unique_ptr<Expr> boolean_literal();
 
     std::unique_ptr<Expr> literal();
     std::unique_ptr<Expr> identifier();
@@ -30,6 +31,10 @@ private:
     std::unique_ptr<Expr> unary_expression();
     std::unique_ptr<Expr> multiplicative_expression();
     std::unique_ptr<Expr> additive_expression();
+    std::unique_ptr<Expr> comparison_expression();
+    std::unique_ptr<Expr> equality_expression();
+    std::unique_ptr<Expr> logical_and_expression();
+    std::unique_ptr<Expr> logical_or_expression();
 
     std::unique_ptr<Expr> expression();
     std::unique_ptr<Expr> let_block();

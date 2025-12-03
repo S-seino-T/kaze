@@ -6,7 +6,7 @@
 #include "../parse/parse.hpp"
 #include "../utils/common.hpp"
 #include "../interpret/interpret.hpp"
-#include "../interpret/out/out.hpp"
+#include "../out/out.hpp"
 
 class Tester
 {
@@ -20,5 +20,6 @@ public:
     void test_lex(const std::string &, const std::string &);
     void test_parse(const std::string &, const std::string &);
     void test_interpret(const std::string &, const long long &);
+    void test_interpret(const std::string &, const bool &);
     void test_error(const std::string &);
 };
